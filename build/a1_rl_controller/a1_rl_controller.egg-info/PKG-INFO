@@ -1,0 +1,13 @@
+Metadata-Version: 2.4
+Name: a1_rl_controller
+Version: 0.0.1
+Summary: A1 Quadruped RL Controller
+Maintainer: Halit
+Maintainer-email: your_email@example.com
+License: Apache-2.0
+Requires-Dist: setuptools
+Dynamic: license
+Dynamic: maintainer
+Dynamic: maintainer-email
+Dynamic: requires-dist
+Dynamic: summary

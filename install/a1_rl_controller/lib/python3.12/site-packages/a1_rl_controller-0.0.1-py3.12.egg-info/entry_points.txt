@@ -1,0 +1,2 @@
+[console_scripts]
+rl_policy_node = a1_rl_controller.rl_policy_node:main
