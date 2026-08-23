@@ -101,7 +101,7 @@
         name="gz::sim::systems::JointPositionController">
         <joint_name>FL_hip_joint</joint_name>
         <topic>FL_hip_cmd</topic>
-        <p_gain>100</p_gain>
+        <p_gain>40</p_gain>
         <i_gain>0</i_gain>
         <d_gain>5</d_gain>
         <i_max>35</i_max>
@@ -116,7 +116,7 @@
         name="gz::sim::systems::JointPositionController">
         <joint_name>FL_thigh_joint</joint_name>
         <topic>FL_thigh_cmd</topic>
-        <p_gain>300</p_gain>
+        <p_gain>60</p_gain>
         <i_gain>0</i_gain>
         <d_gain>8</d_gain>
         <i_max>35</i_max>
@@ -131,7 +131,7 @@
         name="gz::sim::systems::JointPositionController">
         <joint_name>FL_calf_joint</joint_name>
         <topic>FL_calf_cmd</topic>
-        <p_gain>300</p_gain>
+        <p_gain>60</p_gain>
         <i_gain>0</i_gain>
         <d_gain>8</d_gain>
         <i_max>35</i_max>
@@ -148,7 +148,7 @@
         name="gz::sim::systems::JointPositionController">
         <joint_name>FR_hip_joint</joint_name>
         <topic>FR_hip_cmd</topic>
-        <p_gain>100</p_gain>
+        <p_gain>40</p_gain>
         <i_gain>0</i_gain>
         <d_gain>5</d_gain>
         <i_max>35</i_max>
@@ -163,7 +163,7 @@
         name="gz::sim::systems::JointPositionController">
         <joint_name>FR_thigh_joint</joint_name>
         <topic>FR_thigh_cmd</topic>
-        <p_gain>300</p_gain>
+        <p_gain>60</p_gain>
         <i_gain>0</i_gain>
         <d_gain>8</d_gain>
         <i_max>35</i_max>
@@ -178,7 +178,7 @@
         name="gz::sim::systems::JointPositionController">
         <joint_name>FR_calf_joint</joint_name>
         <topic>FR_calf_cmd</topic>
-        <p_gain>300</p_gain>
+        <p_gain>60</p_gain>
         <i_gain>0</i_gain>
         <d_gain>8</d_gain>
         <i_max>35</i_max>
@@ -195,7 +195,7 @@
         name="gz::sim::systems::JointPositionController">
         <joint_name>RL_hip_joint</joint_name>
         <topic>RL_hip_cmd</topic>
-        <p_gain>100</p_gain>
+        <p_gain>40</p_gain>
         <i_gain>0</i_gain>
         <d_gain>5</d_gain>
         <i_max>35</i_max>
@@ -210,7 +210,7 @@
         name="gz::sim::systems::JointPositionController">
         <joint_name>RL_thigh_joint</joint_name>
         <topic>RL_thigh_cmd</topic>
-        <p_gain>300</p_gain>
+        <p_gain>60</p_gain>
         <i_gain>0</i_gain>
         <d_gain>8</d_gain>
         <i_max>35</i_max>
@@ -225,7 +225,7 @@
         name="gz::sim::systems::JointPositionController">
         <joint_name>RL_calf_joint</joint_name>
         <topic>RL_calf_cmd</topic>
-        <p_gain>300</p_gain>
+        <p_gain>60</p_gain>
         <i_gain>0</i_gain>
         <d_gain>8</d_gain>
         <i_max>35</i_max>
@@ -242,7 +242,7 @@
         name="gz::sim::systems::JointPositionController">
         <joint_name>RR_hip_joint</joint_name>
         <topic>RR_hip_cmd</topic>
-        <p_gain>100</p_gain>
+        <p_gain>40</p_gain>
         <i_gain>0</i_gain>
         <d_gain>5</d_gain>
         <i_max>35</i_max>
@@ -257,7 +257,7 @@
         name="gz::sim::systems::JointPositionController">
         <joint_name>RR_thigh_joint</joint_name>
         <topic>RR_thigh_cmd</topic>
-        <p_gain>300</p_gain>
+        <p_gain>60</p_gain>
         <i_gain>0</i_gain>
         <d_gain>8</d_gain>
         <i_max>35</i_max>
@@ -272,7 +272,7 @@
         name="gz::sim::systems::JointPositionController">
         <joint_name>RR_calf_joint</joint_name>
         <topic>RR_calf_cmd</topic>
-        <p_gain>300</p_gain>
+        <p_gain>60</p_gain>
         <i_gain>0</i_gain>
         <d_gain>8</d_gain>
         <i_max>35</i_max>

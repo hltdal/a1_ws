@@ -9,9 +9,11 @@ setup.py
 ../../build/a1_rl_controller/a1_rl_controller.egg-info/top_level.txt
 ../../build/a1_rl_controller/a1_rl_controller.egg-info/zip-safe
 a1_rl_controller/__init__.py
-a1_rl_controller/rl_policy_node.py
+a1_rl_controller/rl_policy_stand.py
+a1_rl_controller/rl_policy_walk.py
 config/bridge_config.yaml
-launch/a1_sim_and_rl.launch.py
+launch/a1_stand.launch.py
+launch/a1_walk.launch.py
 models/a1_ign/model.config
 models/a1_ign/model.sdf
 models/a1_ign/meshes/calf.dae

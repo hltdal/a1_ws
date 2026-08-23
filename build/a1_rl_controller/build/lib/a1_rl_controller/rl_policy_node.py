@@ -25,7 +25,6 @@ class A1RLPolicyNode(Node):
         with open(vecnorm_path, "rb") as f:
             self.vec_normalize = pickle.load(f)
 
-        # MuJoCo qpos[7:] Sıralaması
         self.joint_names = [
             'FR_hip', 'FR_thigh', 'FR_calf',
             'FL_hip', 'FL_thigh', 'FL_calf',
@@ -54,9 +53,9 @@ class A1RLPolicyNode(Node):
         self.history_len = 3
         self.single_obs_dim = 33
         self.obs_history = np.zeros((self.history_len, self.single_obs_dim), dtype=np.float32)
-        self.history_initialized = False # Modelin sıfırlarla çökmesini engelleyecek bayrak
+        self.history_initialized = False 
         
-        # Aksiyon Ölçekleri ve Limitler (env.py ile BİREBİR aynı)
+        # Aksiyon Ölçekleri ve Limitler
         self.action_scale = 0.6
         self.max_ctrl_delta = 0.02
         self.default_pose = np.array([
@@ -75,6 +74,11 @@ class A1RLPolicyNode(Node):
             0.0, 1.0, -2.0
         ])
 
+        # --- GECİKME (DELAY) DEĞİŞKENLERİ ---
+        # 50 Hz'de çalışıyoruz (0.02 saniye). 2 saniye beklemek için 100 adım geçmesi gerekir.
+        self.startup_delay_steps = int(2.0 / 0.02) 
+        self.current_step = 0
+
         self.timer = self.create_timer(0.02, self.control_loop)
 
     def imu_callback(self, msg: Imu):
@@ -85,7 +89,6 @@ class A1RLPolicyNode(Node):
         self.projected_gravity = rot.inv().apply(np.array([0.0, 0.0, -1.0]))
 
     def odom_callback(self, msg: Odometry):
-        # Lokal hızı globale çeviriyoruz (MuJoCo qvel uyumluluğu için)
         local_vel = np.array([msg.twist.twist.linear.x, msg.twist.twist.linear.y, msg.twist.twist.linear.z])
         rot = R.from_quat(self.base_quat)
         self.base_lin_vel = rot.apply(local_vel)
@@ -124,7 +127,24 @@ class A1RLPolicyNode(Node):
             self.obs_history = np.roll(self.obs_history, -1, axis=0)
             self.obs_history[-1] = single_obs
 
-        # 3. Model Tahmini
+        # --- 2 SANİYELİK BEKLEME KONTROLÜ ---
+        if self.current_step < self.startup_delay_steps:
+            self.current_step += 1
+            if self.current_step == 1:
+                self.get_logger().info("Robot yerleşiyor... RL modeli 2 saniye sonra devreye girecek.")
+            
+            # RL hesaplaması yapmadan doğrudan başlangıç (crouch) pozisyonunu hedefe gönder
+            for i, joint in enumerate(self.joint_names):
+                msg = Float64()
+                msg.data = float(self.prev_ctrl[i])
+                self.publishers_dict[joint].publish(msg)
+            return
+        
+        elif self.current_step == self.startup_delay_steps:
+            self.get_logger().info("RL Modeli Aktif Edildi!")
+            self.current_step += 1 # Bir daha bu bloğa girmemesi için arttırıyoruz
+
+        # 3. Model Tahmini (2 saniye dolduktan sonra çalışır)
         flat_obs = self.obs_history.flatten()
         norm_obs = self.normalize_observation(flat_obs)
         actions, _ = self.model.predict(norm_obs, deterministic=True)
@@ -137,8 +157,7 @@ class A1RLPolicyNode(Node):
         # 5. Hedef Açıları Belirle
         target_angles = self.default_pose + smoothed_action * self.action_scale
 
-        # 6. EN ÖNEMLİ KISIM: Rate Limiter (MAX_CTRL_DELTA)
-        # Bu kısım robotun bacaklarını kırmasını engeller.
+        # 6. Rate Limiter (MAX_CTRL_DELTA)
         ctrl = self.prev_ctrl + np.clip(target_angles - self.prev_ctrl, -self.max_ctrl_delta, self.max_ctrl_delta)
         self.prev_ctrl = ctrl
 

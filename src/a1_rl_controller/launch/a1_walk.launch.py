@@ -13,13 +13,13 @@ def generate_launch_description():
     # Dosya yolları için argümanları tanımla
     model_path_arg = DeclareLaunchArgument(
         'model_path',
-        default_value='/home/halit/a1_ws/src/a1_rl_controller/rl_model/a1_stand.zip',
+        default_value='/home/halit/a1_ws/src/a1_rl_controller/rl_model/a1_walk.zip',
         description='Path to the trained SB3 model (.zip)'
     )
     
     vecnorm_path_arg = DeclareLaunchArgument(
         'vecnorm_path',
-        default_value='/home/halit/a1_ws/src/a1_rl_controller/rl_model/a1_vecnorm.pkl',
+        default_value='/home/halit/a1_ws/src/a1_rl_controller/rl_model/a1_walk_vecnorm.pkl',
         description='Path to the VecNormalize statistics (.pkl)'
     )
 
@@ -45,7 +45,7 @@ def generate_launch_description():
     # 3. RL Policy Düğümü
     rl_node = Node(
         package='a1_rl_controller',
-        executable='rl_policy_node',
+        executable='rl_policy_walk',
         output='screen',
         parameters=[{
             'model_path': LaunchConfiguration('model_path'),

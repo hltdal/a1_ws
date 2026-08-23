@@ -36,7 +36,8 @@ setup(
     license='Apache-2.0',
     entry_points={
         'console_scripts': [
-            'rl_policy_node = a1_rl_controller.rl_policy_node:main',
+            'rl_policy_stand = a1_rl_controller.rl_policy_stand:main',
+            'rl_policy_walk = a1_rl_controller.rl_policy_walk:main',
         ],
     },
 )

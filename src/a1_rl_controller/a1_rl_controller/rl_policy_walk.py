@@ -12,8 +12,8 @@ class A1RLPolicyNode(Node):
     def __init__(self):
         super().__init__('a1_rl_policy_node')
 
-        self.declare_parameter('model_path', '/home/halit/a1_ws/src/a1_rl_controller/rl_model/a1_stand.zip')
-        self.declare_parameter('vecnorm_path', '/home/halit/a1_ws/src/a1_rl_controller/rl_model/a1_vecnorm.pkl')
+        self.declare_parameter('model_path', '/home/halit/a1_ws/src/a1_rl_controller/rl_model/a1_walk.zip')
+        self.declare_parameter('vecnorm_path', '/home/halit/a1_ws/src/a1_rl_controller/rl_model/a1_walk_vecnorm.pkl')
         
         model_path = self.get_parameter('model_path').get_parameter_value().string_value
         vecnorm_path = self.get_parameter('vecnorm_path').get_parameter_value().string_value
@@ -25,7 +25,6 @@ class A1RLPolicyNode(Node):
         with open(vecnorm_path, "rb") as f:
             self.vec_normalize = pickle.load(f)
 
-        # MuJoCo qpos[7:] Sıralaması
         self.joint_names = [
             'FR_hip', 'FR_thigh', 'FR_calf',
             'FL_hip', 'FL_thigh', 'FL_calf',
@@ -50,15 +49,25 @@ class A1RLPolicyNode(Node):
         self.base_lin_vel = np.zeros(3)
         self.base_quat = [0.0, 0.0, 0.0, 1.0] 
         
+        # --- YÜRÜYÜŞ (WALK) PARAMETRELERİ ---
+        self.cmd_vx = 0.5 # Hedef İleri Hızı (m/s)
+        self.cmd_velocity = np.array([self.cmd_vx, 0.0, 0.0])
+        
+        self.gait_freq = 1.5
+        self.dt = 0.02
+        self._dphi = 2.0 * np.pi * self.gait_freq * self.dt
+        self._phase0 = 0.0 # Başlangıç fazı
+        self.step_count = 0
+        
         # History (Geçmiş) Kurulumu
         self.history_len = 3
-        self.single_obs_dim = 33
+        self.single_obs_dim = 36 # [12 qpos, 12 qvel, 3 grav, 3 ang_vel, 3 lin_vel, 3 cmd]
         self.obs_history = np.zeros((self.history_len, self.single_obs_dim), dtype=np.float32)
-        self.history_initialized = False # Modelin sıfırlarla çökmesini engelleyecek bayrak
+        self.history_initialized = False 
         
-        # Aksiyon Ölçekleri ve Limitler (env.py ile BİREBİR aynı)
+        # Aksiyon Ölçekleri ve Limitler
         self.action_scale = 0.6
-        self.max_ctrl_delta = 0.02
+        self.max_ctrl_delta = 0.075 # Walk Env'de güncellenmiş değer (0.02 -> 0.075)
         self.default_pose = np.array([
             0.0,  0.67, -1.3,
             0.0,  0.67, -1.3,
@@ -67,7 +76,6 @@ class A1RLPolicyNode(Node):
         ])
         self.prev_action = np.zeros(12)
 
-        # Gazebo'nun başlangıç oturuş (crouch) postürü
         self.prev_ctrl = np.array([
             0.0, 1.0, -2.0,
             0.0, 1.0, -2.0,
@@ -75,7 +83,11 @@ class A1RLPolicyNode(Node):
             0.0, 1.0, -2.0
         ])
 
-        self.timer = self.create_timer(0.02, self.control_loop)
+        # Gecikme
+        self.startup_delay_steps = int(2.0 / self.dt) 
+        self.current_step = 0
+
+        self.timer = self.create_timer(self.dt, self.control_loop)
 
     def imu_callback(self, msg: Imu):
         self.base_ang_vel = np.array([msg.angular_velocity.x, msg.angular_velocity.y, msg.angular_velocity.z])
@@ -85,7 +97,6 @@ class A1RLPolicyNode(Node):
         self.projected_gravity = rot.inv().apply(np.array([0.0, 0.0, -1.0]))
 
     def odom_callback(self, msg: Odometry):
-        # Lokal hızı globale çeviriyoruz (MuJoCo qvel uyumluluğu için)
         local_vel = np.array([msg.twist.twist.linear.x, msg.twist.twist.linear.y, msg.twist.twist.linear.z])
         rot = R.from_quat(self.base_quat)
         self.base_lin_vel = rot.apply(local_vel)
@@ -107,16 +118,17 @@ class A1RLPolicyNode(Node):
         return np.clip((obs - mean) / np.sqrt(var + epsilon), -clip_obs, clip_obs)
 
     def control_loop(self):
-        # 1. Tekil Gözlemi (33) Oluştur
+        # 1. Tekil Gözlemi (36) Oluştur
         single_obs = np.concatenate([
             self.joint_positions,
             self.joint_velocities,
             self.projected_gravity,
             self.base_ang_vel,
-            self.base_lin_vel
+            self.base_lin_vel,
+            self.cmd_velocity
         ]).astype(np.float32)
 
-        # 2. History'i Doğru Şekilde Başlat ve Güncelle
+        # 2. History Güncelleme
         if not self.history_initialized:
             self.obs_history = np.tile(single_obs, (self.history_len, 1))
             self.history_initialized = True
@@ -124,25 +136,55 @@ class A1RLPolicyNode(Node):
             self.obs_history = np.roll(self.obs_history, -1, axis=0)
             self.obs_history[-1] = single_obs
 
-        # 3. Model Tahmini
-        flat_obs = self.obs_history.flatten()
+        # --- BEKLEME (STARTUP) KONTROLÜ ---
+        if self.current_step < self.startup_delay_steps:
+            self.current_step += 1
+            if self.current_step == 1:
+                self.get_logger().info("Robot yerleşiyor... RL modeli 2 saniye sonra devreye girecek.")
+            
+            for i, joint in enumerate(self.joint_names):
+                msg = Float64()
+                msg.data = float(self.prev_ctrl[i])
+                self.publishers_dict[joint].publish(msg)
+            return
+        
+        elif self.current_step == self.startup_delay_steps:
+            self.get_logger().info("RL Modeli Aktif Edildi! Yürüyüş başlıyor...")
+            self.current_step += 1
+
+        self.step_count += 1
+
+        # 3. YÜRÜYÜŞ FAZI (GAIT PHASE CLOCK) EKLENTİSİ (2 Eleman)
+        if abs(self.cmd_vx) > 0.1:
+            phi = (self._phase0 + self.step_count * self._dphi) % (2.0 * np.pi)
+            phase = np.array([np.sin(phi), np.cos(phi)], dtype=np.float32)
+        else:
+            phase = np.array([0.0, 1.0], dtype=np.float32)
+            
+        # 4. ARAZİ YÜKSEKLİK TARAMASI (SCANDOTS) EKLENTİSİ (25 Eleman)
+        # Gazebo'da düzlem üzerinde yürüdüğümüzü varsayarak her yeri "0.0" (düz) kabul ediyoruz.
+        scan = np.zeros(25, dtype=np.float32)
+
+        # 5. FİNAL GÖZLEM VEKTÖRÜ (36x3) + 2 + 25 = 135 Eleman
+        flat_obs = np.concatenate([
+            self.obs_history.flatten(),
+            phase,
+            scan
+        ]).astype(np.float32)
+
+        # 6. Çıkarım ve Kontrol
         norm_obs = self.normalize_observation(flat_obs)
         actions, _ = self.model.predict(norm_obs, deterministic=True)
 
-        # 4. Aksiyon Yumuşatma
         actions = np.clip(actions, -1.0, 1.0)
         smoothed_action = 0.8 * self.prev_action + 0.2 * actions
         self.prev_action = smoothed_action
 
-        # 5. Hedef Açıları Belirle
         target_angles = self.default_pose + smoothed_action * self.action_scale
 
-        # 6. EN ÖNEMLİ KISIM: Rate Limiter (MAX_CTRL_DELTA)
-        # Bu kısım robotun bacaklarını kırmasını engeller.
         ctrl = self.prev_ctrl + np.clip(target_angles - self.prev_ctrl, -self.max_ctrl_delta, self.max_ctrl_delta)
         self.prev_ctrl = ctrl
 
-        # 7. Gazebo'ya Gönder
         for i, joint in enumerate(self.joint_names):
             msg = Float64()
             msg.data = float(ctrl[i])
