@@ -37,3 +37,72 @@ Fizik motorları (MuJoCo ve Gazebo) arasındaki dinamik farklardan dolayı robot
 *   **Aksiyon Ölçekleme:** Modelden çıkan ham kararlar (`[-1.0, 1.0]`) doğrudan motora verilmez. Robotun varsayılan "ayakta durma" postürü referans alınarak, bu kararlar belirli bir katsayı (`action_scale = 0.6`) ile ölçeklenip hedef radyan açılarına dönüştürülür.
 *   **Oran Sınırlayıcı (Rate Limiter):** PID kontrolcülerin aniden çok yüksek tork uygulayıp robotu patlatmasını önlemek için, bir eklemin ardışık iki adım arasındaki maksimum açısal hız değişimi (`MAX_CTRL_DELTA = 0.075`) katı bir şekilde sınırlandırılmıştır.
 *   **Filtreleme:** Mevcut motor hedefi ile bir önceki adımın hedefi arasında düşük geçiren bir filtre (low-pass filter) uygulanarak, robotun pürüzsüz ve sarsıntısız hareket etmesi sağlanır.
+
+---
+
+## 4. Eğitilmiş Modelleri Çalıştırma
+
+### Derleme
+
+Modelleri çalıştırmadan önce ROS 2 paketi derlenmeli ve kurulum dosyaları kaynak ortamına eklenmelidir:
+
+```bash
+cd /home/halit/a1_ws
+colcon build --symlink-install
+source /opt/ros/jazzy/setup.bash
+source install/setup.bash
+```
+
+### Ayakta Denge Modeli
+
+Ayakta dengede kalmak için Stand modunu başlatır:
+
+```bash
+cd /home/halit/a1_ws
+source /opt/ros/jazzy/setup.bash
+source install/setup.bash
+ros2 launch a1_rl_controller a1_stand.launch.py
+```
+
+Varsayılan olarak şu dosyalar kullanılır:
+
+* Model: `src/a1_rl_controller/rl_model/a1_stand.zip`
+* VecNormalize istatistikleri: `src/a1_rl_controller/rl_model/a1_vecnorm.pkl`
+
+### Yürüyüş Modeli
+
+Sabit ileri yürüyüş modelini başlatır:
+
+```bash
+cd /home/halit/a1_ws
+source /opt/ros/jazzy/setup.bash
+source install/setup.bash
+ros2 launch a1_rl_controller a1_walk.launch.py
+```
+
+Varsayılan olarak şu dosyalar kullanılır:
+
+* Model: `src/a1_rl_controller/rl_model/a1_walk.zip`
+* VecNormalize istatistikleri: `src/a1_rl_controller/rl_model/a1_walk_vecnorm.pkl`
+
+### Fare Kontrolü ile Omni Modeli
+
+İleri/geri, yana hareket ve dönüş komutlarını fareyle göndermek için Omni modunu başlatır:
+
+```bash
+cd /home/halit/a1_ws
+source /opt/ros/jazzy/setup.bash
+source install/setup.bash
+ros2 launch a1_rl_controller a1_omni.launch.py
+```
+
+Pygame kontrol penceresi açılır:
+
+* **Sol tık + fare hareketi:** İleri, geri ve yana hareket
+* **Sağ tık + fare hareketi:** Yerinde dönüş
+* **Tık yok:** Robot durur
+
+Varsayılan olarak şu dosyalar kullanılır:
+
+* Model: `src/a1_rl_controller/rl_model/a1_omni.zip`
+* VecNormalize istatistikleri: `src/a1_rl_controller/rl_model/a1_omni_vecnorm.pkl`
