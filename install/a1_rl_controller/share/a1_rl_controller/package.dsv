@@ -1,6 +1,0 @@
-source;share/a1_rl_controller/hook/pythonpath.ps1
-source;share/a1_rl_controller/hook/pythonpath.dsv
-source;share/a1_rl_controller/hook/pythonpath.sh
-source;share/a1_rl_controller/hook/ament_prefix_path.ps1
-source;share/a1_rl_controller/hook/ament_prefix_path.dsv
-source;share/a1_rl_controller/hook/ament_prefix_path.sh
