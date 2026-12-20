@@ -40,6 +40,8 @@ setup(
             'rl_policy_walk = a1_rl_controller.rl_policy_walk:main',
             'rl_policy_omni = a1_rl_controller.rl_policy_omni:main',
             'omni_ui_node = a1_rl_controller.omni_ui_node:main',
+            'a1_eval = a1_rl_controller.eval_node:main',
+            'a1_eval_report = a1_rl_controller.eval_metrics:main',
         ],
     },
 )

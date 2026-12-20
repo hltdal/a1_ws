@@ -1,0 +1,121 @@
+{
+  "mode": "omni",
+  "model_name": "a1_omni",
+  "timestamp": "2026-12-20 17:13:40",
+  "metrics": {
+    "sample_count": 1051,
+    "valid_sample_count": 1051,
+    "target_duration_s": 21.0,
+    "survival_time_s": 21.0,
+    "survival_ratio_pct": 100.0,
+    "fell": false,
+    "roll_std_deg": 1.473,
+    "pitch_std_deg": 3.149,
+    "roll_pitch_std_deg": 2.458,
+    "roll_pitch_max_deg": 11.722,
+    "height_mean_m": null,
+    "height_mae_m": null,
+    "height_std_m": null,
+    "max_xy_drift_m": 0.3901,
+    "forward_progress_m": 0.008,
+    "total_distance_x_m": 0.021,
+    "lateral_drift_max_m": 0.1647,
+    "yaw_drift_deg": 18.52,
+    "mean_vx_mps": -0.0,
+    "vx_rmse_mps": 0.148,
+    "vy_rmse_mps": 0.1477,
+    "wz_rmse_radps": 0.2542,
+    "stop_speed_rms": 0.0435,
+    "action_rate_rad": 0.1121,
+    "joint_vel_rms_radps": 1.4356,
+    "mean_power_w": 0.0,
+    "cost_of_transport": 0.0,
+    "gait_asymmetry": 0.0
+  },
+  "scorecard": {
+    "mode": "omni",
+    "total_score": 91.4,
+    "max_score": 100.0,
+    "total_penalty": 8.6,
+    "grade": "A+ (Üstün)",
+    "criteria": [
+      {
+        "name": "Hayatta Kalma Oranı",
+        "category": "Görev Başarısı",
+        "raw_value": 100.0,
+        "unit": "%",
+        "max_points": 20.0,
+        "earned_points": 20.0,
+        "penalty_points": 0.0,
+        "verdict": "Mükemmel",
+        "note": "Tüm çok yönlü manevra parkurunda düşmeme oranı"
+      },
+      {
+        "name": "İleri/Geri Hız Takibi (Vx RMSE)",
+        "category": "Görev Başarısı",
+        "raw_value": 0.148,
+        "unit": "m/s",
+        "max_points": 15.0,
+        "earned_points": 12.75,
+        "penalty_points": 2.25,
+        "verdict": "İyi (Hafif Ceza)",
+        "note": "İleri/geri komutlarını takip doğruluğu"
+      },
+      {
+        "name": "Yana Hareket Takibi (Vy RMSE)",
+        "category": "Görev Başarısı",
+        "raw_value": 0.1477,
+        "unit": "m/s",
+        "max_points": 15.0,
+        "earned_points": 12.76,
+        "penalty_points": 2.24,
+        "verdict": "İyi (Hafif Ceza)",
+        "note": "Sağa/sola (strafe) komutlarını takip doğruluğu"
+      },
+      {
+        "name": "Dönüş Hızı Takibi (Yaw Rate RMSE)",
+        "category": "Görev Başarısı",
+        "raw_value": 0.2542,
+        "unit": "rad/s",
+        "max_points": 15.0,
+        "earned_points": 12.39,
+        "penalty_points": 2.61,
+        "verdict": "İyi (Hafif Ceza)",
+        "note": "Yerinde dönüş (angular z) komutlarını takip doğruluğu"
+      },
+      {
+        "name": "Gövde Sallanması (Roll/Pitch Std)",
+        "category": "Stabilite",
+        "raw_value": 2.458,
+        "unit": "°",
+        "max_points": 15.0,
+        "earned_points": 15.0,
+        "penalty_points": 0.0,
+        "verdict": "Mükemmel",
+        "note": "Manevralar sırasında gövde dengesi"
+      },
+      {
+        "name": "Durma Kararlılığı (Sıfır Komut Hızı)",
+        "category": "Stabilite",
+        "raw_value": 0.0435,
+        "unit": "m/s",
+        "max_points": 10.0,
+        "earned_points": 10.0,
+        "penalty_points": 0.0,
+        "verdict": "Mükemmel",
+        "note": "Komut 0 verildiğinde kaymadan durabilme"
+      },
+      {
+        "name": "Aksiyon Pürüzsüzlüğü (Titreme)",
+        "category": "Hareket Kalitesi",
+        "raw_value": 0.1121,
+        "unit": "rad/adım",
+        "max_points": 10.0,
+        "earned_points": 8.5,
+        "penalty_points": 1.5,
+        "verdict": "İyi (Hafif Ceza)",
+        "note": "Komut geçişlerinde ve yürüyüşte eklem yumuşaklığı"
+      }
+    ]
+  }
+}
